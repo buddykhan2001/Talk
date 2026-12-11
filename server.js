@@ -13,9 +13,11 @@ const media = (v, kind) => (typeof v === "string" && v.startsWith("data:" + kind
 const pub = m => { const { k, ...rest } = m; return rest; };
 
 function cleanProfile(p = {}) {
-  return { u: str(p.u, 20), f: str(p.f, 8), i: arr(p.i, 5, 20), l: arr(p.l, 3, 20), b: arr(p.b, 200, 20) };
+  const g = ["m", "f"].includes(p.g) ? p.g : "", mg = ["m", "f"].includes(p.mg) ? p.mg : "any";
+  return { g, mg, mc: str(p.mc, 8), u: str(p.u, 20), f: str(p.f, 8), i: arr(p.i, 5, 20), l: arr(p.l, 3, 20), b: arr(p.b, 200, 20) };
 }
-const okPair = (a, b) => a !== b && a.p.u !== b.p.u && !a.p.b.includes(b.p.u) && !b.p.b.includes(a.p.u);
+const wants = (a, b) => (a.p.mg === "any" || b.p.g === a.p.mg) && (!a.p.mc || b.p.f === a.p.mc);
+const okPair = (a, b) => a !== b && a.p.u !== b.p.u && !a.p.b.includes(b.p.u) && !b.p.b.includes(a.p.u) && wants(a, b) && wants(b, a);
 const shared = (a, b) => ["l", "i"].flatMap(k => a.p[k].filter(x => b.p[k].includes(x)));
 
 function unpair(s) {
